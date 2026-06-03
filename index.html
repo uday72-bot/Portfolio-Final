@@ -34,231 +34,14 @@
   .cursor { position: fixed; width: 12px; height: 12px; background: var(--gold); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: transform .1s, background .2s; mix-blend-mode: difference; }
   .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1.5px solid var(--gold); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: all .25s ease; opacity: .6; }
 
-  /* ── LOADER SCENE ── */
-  #loader {
-    position: fixed; inset: 0; z-index: 1000;
-    background: radial-gradient(ellipse at center, #0d0d18 0%, #04040a 100%);
-    display: flex; align-items: center; justify-content: center;
-    flex-direction: column;
-    transition: opacity .8s ease, visibility .8s;
-  }
-  #loader.gone { opacity: 0; visibility: hidden; pointer-events: none; }
-
-  .loader-scene { position: relative; width: 320px; height: 420px; }
-
-  /* Wire hanging from top */
-  .wire {
-    position: absolute; left: 50%; top: 0;
-    width: 3px; background: #333;
-    transform-origin: top center;
-    transform: translateX(-50%);
-    height: 80px;
-    transition: height 1.2s cubic-bezier(.23,1.1,.73,1);
-    border-radius: 2px;
-  }
-  .wire.stretch { height: 180px; }
-  .wire::after {
-    content: ''; position: absolute; bottom: -6px; left: 50%;
-    width: 12px; height: 12px; background: #555;
-    border-radius: 50%; transform: translateX(-50%);
-  }
-
-  /* Bulb SVG container */
-  .bulb-wrap {
-    position: absolute; left: 50%; top: 70px;
-    transform: translateX(-50%);
-    transition: top 1.2s cubic-bezier(.23,1.1,.73,1);
-  }
-  .bulb-wrap.stretched { top: 170px; }
-
-  .bulb-svg { width: 140px; height: 170px; filter: drop-shadow(0 0 0px transparent); transition: filter 1s ease; }
-  .bulb-svg.lit { filter: drop-shadow(0 0 40px rgba(255,200,60,.9)) drop-shadow(0 0 80px rgba(255,160,0,.5)); }
-
-  /* Glow overlay that blooms the screen */
-  .bloom {
-    position: absolute; inset: 0; z-index: 2;
-    background: radial-gradient(ellipse at 50% 55%, rgba(255,200,60,0.95) 0%, rgba(255,160,30,0.6) 30%, transparent 70%);
-    opacity: 0; pointer-events: none;
-    transition: opacity .6s ease;
-    border-radius: inherit;
-  }
-  .bloom.active { opacity: 1; }
-
-  /* Cat sitting on the bulb */
-  .cat-wrap {
-    position: absolute; left: 50%; top: 160px;
-    transform: translateX(-50%);
-    transition: top 1.2s cubic-bezier(.23,1.1,.73,1);
-  }
-  .cat-wrap.stretched { top: 260px; }
-
-  .cat-svg { width: 90px; height: 90px; }
-
-  /* Cat animations */
-  @keyframes catYawn {
-    0% { transform: scaleY(1); }
-    30% { transform: scaleY(1.05) scaleX(.97); }
-    60% { transform: scaleY(.97) scaleX(1.03); }
-    100% { transform: scaleY(1); }
-  }
-  @keyframes catAwake {
-    0% { transform: translateY(0) rotate(0); }
-    20% { transform: translateY(-8px) rotate(-5deg); }
-    40% { transform: translateY(0) rotate(3deg); }
-    60% { transform: translateY(-4px) rotate(-2deg); }
-    80% { transform: translateY(0) rotate(1deg); }
-    100% { transform: translateY(0) rotate(0); }
-  }
-
-  .cat-body { animation: catYawn 3s ease-in-out infinite; transform-origin: bottom center; }
-  .cat-body.awake { animation: catAwake .8s ease forwards; }
-
-  /* Loader text hint */
-  .loader-hint {
-    position: absolute; bottom: 30px; left: 0; right: 0;
-    text-align: center; color: var(--muted);
-    font-family: 'Space Mono', monospace;
-    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
-    opacity: 0; transition: opacity 1s ease 2s;
-  }
-  .loader-hint.show { opacity: 1; }
-
-  /* ── SCREEN FLASH ── */
-  #flash {
-    position: fixed; inset: 0; z-index: 999;
-    background: rgba(255,200,60,.92);
-    opacity: 0; pointer-events: none;
-    transition: opacity .4s ease;
-  }
-  #flash.pop { opacity: 1; }
-
-  /* ── SECTIONS ── */
-  .section { min-height: 100vh; position: relative; overflow: hidden; }
-
-  /* ── HERO ── */
-  #hero {
-    display: flex; align-items: center; justify-content: center;
-    flex-direction: column;
-    background: var(--dark);
-    opacity: 0; transition: opacity 1s ease;
-  }
-  #hero.visible { opacity: 1; }
-
-  .hero-bg {
-    position: absolute; inset: 0; z-index: 0;
-    background:
-      radial-gradient(ellipse 60% 80% at 70% 50%, rgba(71,52,120,.35) 0%, transparent 70%),
-      radial-gradient(ellipse 50% 60% at 20% 60%, rgba(15,80,120,.25) 0%, transparent 70%),
-      linear-gradient(160deg, #05050e 0%, #0c0c1e 60%, #060612 100%);
-  }
-  .hero-photo-ring {
-    position: absolute; top: 50%; right: 10%; transform: translateY(-50%);
-    width: 540px; height: 540px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--gold), var(--accent2), var(--accent));
-    padding: 3px;
-    box-shadow: 0 0 60px rgba(240,192,64,.25), 0 0 120px rgba(79,195,247,.15);
-    opacity: 0; transform: translateY(-50%) translateX(40px);
-    transition: opacity 1s ease .5s, transform 1s ease .5s;
-  }
-  #hero.visible .hero-photo-ring { opacity: 1; transform: translateY(-50%) translateX(0); }
-  .hero-photo-inner {
-    width: 100%; height: 100%; border-radius: 50%;
-    background: linear-gradient(135deg, #1a1a35, #2a1a4a);
-    display: flex; align-items: center; justify-content: center;
-    overflow: hidden;
-    font-size: 80px;
-  }
-
-  .hero-content {
-    position: relative; z-index: 2;
-    padding: 60px;
-    max-width: 700px;
-    align-self: flex-start;
-    margin-left: 8vw;
-  }
-  .hero-eyebrow {
-    font-family: 'Space Mono', monospace;
-    font-size: 11px; letter-spacing: 5px; color: var(--gold);
-    text-transform: uppercase; margin-bottom: 20px;
-    opacity: 0; transform: translateY(20px);
-    transition: opacity .8s ease .3s, transform .8s ease .3s;
-  }
-  #hero.visible .hero-eyebrow { opacity: 1; transform: none; }
-
-  .hero-name {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(56px, 8vw, 96px);
-    font-weight: 900; line-height: .95;
-    color: var(--cream);
-    opacity: 0; transform: translateY(30px);
-    transition: opacity .9s ease .5s, transform .9s ease .5s;
-  }
-  #hero.visible .hero-name { opacity: 1; transform: none; }
-
-  .hero-role {
-    font-size: clamp(18px, 2.5vw, 24px);
-    color: var(--gold);
-    margin-top: 20px;
-    font-weight: 300; letter-spacing: 1px;
-    opacity: 0; transform: translateY(20px);
-    transition: opacity .9s ease .7s, transform .9s ease .7s;
-    display: flex; align-items: center; gap: 10px;
-  }
-  #hero.visible .hero-role { opacity: 1; transform: none; }
-  .role-dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; display: inline-block; }
-
-  .hero-intro {
-    max-width: 460px; line-height: 1.8;
-    color: var(--muted); font-size: 15px;
-    margin-top: 24px;
-    opacity: 0; transform: translateY(20px);
-    transition: opacity .9s ease .9s, transform .9s ease .9s;
-  }
-  #hero.visible .hero-intro { opacity: 1; transform: none; }
-
-  .hero-cta {
-    margin-top: 40px; display: flex; gap: 16px;
-    opacity: 0; transform: translateY(20px);
-    transition: opacity .9s ease 1.1s, transform .9s ease 1.1s;
-  }
-  #hero.visible .hero-cta { opacity: 1; transform: none; }
-
-  .btn {
-    padding: 14px 32px; border-radius: 4px;
-    font-family: 'Space Mono', monospace; font-size: 12px;
-    letter-spacing: 2px; text-transform: uppercase;
-    text-decoration: none; cursor: pointer; border: none;
-    transition: all .3s ease; position: relative; overflow: hidden;
-  }
-  .btn-primary { background: var(--gold); color: var(--dark); font-weight: 700; }
-  .btn-primary:hover { background: var(--amber); box-shadow: 0 0 30px rgba(240,192,64,.4); transform: translateY(-2px); }
-  .btn-outline { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,.2); }
-  .btn-outline:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
-
-  /* Scroll indicator */
-  .scroll-hint {
-    position: absolute; bottom: 36px; left: 50%;
-    transform: translateX(-50%);
-    font-family: 'Space Mono', monospace; font-size: 10px;
-    letter-spacing: 3px; color: var(--muted); text-transform: uppercase;
-    display: flex; flex-direction: column; align-items: center; gap: 10px;
-    opacity: 0; transition: opacity 1s ease 2s;
-  }
-  #hero.visible .scroll-hint { opacity: 1; }
-  .scroll-line { width: 1px; height: 50px; background: linear-gradient(to bottom, var(--gold), transparent); animation: scrollPulse 2s ease infinite; }
-  @keyframes scrollPulse { 0%,100% { opacity: .3; transform: scaleY(1); } 50% { opacity: 1; transform: scaleY(1.1); } }
-
   /* ── NAV ── */
   nav {
     position: fixed; top: 0; left: 0; right: 0; z-index: 500;
     padding: 24px 60px;
     display: flex; justify-content: space-between; align-items: center;
-    opacity: 0; transition: opacity .8s ease;
     background: linear-gradient(to bottom, rgba(5,5,15,.9), transparent);
     backdrop-filter: blur(4px);
   }
-  nav.show { opacity: 1; }
   .nav-logo {
     font-family: 'Playfair Display', serif;
     font-size: 22px; font-weight: 900; color: var(--gold);
@@ -273,13 +56,116 @@
   }
   .nav-links a:hover { color: var(--gold); }
 
+  /* ── SECTIONS ── */
+  .section { min-height: 100vh; position: relative; overflow: hidden; }
+
+  /* ── HERO ── */
+  #hero {
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    background: var(--dark);
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 70% 50%, rgba(71,52,120,.35) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 20% 60%, rgba(15,80,120,.25) 0%, transparent 70%),
+      linear-gradient(160deg, #05050e 0%, #0c0c1e 60%, #060612 100%);
+  }
+  .hero-photo-ring {
+    position: absolute; top: 50%; right: 10%;
+    width: 540px; height: 540px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--accent2), var(--accent));
+    padding: 3px;
+    animation: heroPhotoIn 1.1s cubic-bezier(.23,1.1,.64,1) .4s both, pulseRing 4s ease-in-out infinite 2s;
+  }
+  @keyframes heroPhotoIn {
+    from { opacity: 0; transform: translateY(-50%) translateX(60px); }
+    to   { opacity: 1; transform: translateY(-50%) translateX(0); }
+  }
+  .hero-photo-inner {
+    width: 100%; height: 100%; border-radius: 50%;
+    background: linear-gradient(135deg, #1a1a35, #2a1a4a);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; font-size: 80px;
+  }
+  .hero-photo-inner img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 60px;
+    max-width: 700px;
+    align-self: flex-start;
+    margin-left: 8vw;
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeRight { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes pulseRing { 0%,100% { box-shadow: 0 0 60px rgba(240,192,64,.25), 0 0 120px rgba(79,195,247,.15); } 50% { box-shadow: 0 0 90px rgba(240,192,64,.45), 0 0 160px rgba(79,195,247,.3); } }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; letter-spacing: 5px; color: var(--gold);
+    text-transform: uppercase; margin-bottom: 20px;
+    opacity: 0; animation: fadeUp .7s ease .1s forwards;
+  }
+  .hero-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(56px, 8vw, 96px);
+    font-weight: 900; line-height: .95;
+    color: var(--cream);
+    opacity: 0; animation: fadeUp .9s ease .3s forwards;
+  }
+  .hero-role {
+    font-size: clamp(18px, 2.5vw, 24px);
+    color: var(--gold);
+    margin-top: 20px;
+    font-weight: 300; letter-spacing: 1px;
+    display: flex; align-items: center; gap: 10px;
+    opacity: 0; animation: fadeUp .8s ease .55s forwards;
+  }
+  .role-dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; display: inline-block; animation: pulseRing 3s ease infinite 1.5s; }
+  .hero-intro {
+    max-width: 460px; line-height: 1.8;
+    color: var(--muted); font-size: 15px;
+    margin-top: 24px;
+    opacity: 0; animation: fadeUp .8s ease .75s forwards;
+  }
+  .hero-pills {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px;
+    opacity: 0; animation: fadeUp .8s ease .95s forwards;
+  }
+  .hero-pill {
+    padding: 5px 14px; border-radius: 20px;
+    font-size: 11px; font-family: 'Space Mono', monospace;
+    background: rgba(240,192,64,.08); color: var(--gold);
+    border: 1px solid rgba(240,192,64,.2);
+    transition: background .3s, border-color .3s;
+  }
+  .hero-pill:hover { background: rgba(240,192,64,.16); border-color: rgba(240,192,64,.45); }
+  .hero-cta {
+    margin-top: 40px; display: flex; gap: 16px;
+    opacity: 0; animation: fadeUp .8s ease 1.1s forwards;
+  }
+  .btn {
+    padding: 14px 32px; border-radius: 4px;
+    font-family: 'Space Mono', monospace; font-size: 12px;
+    letter-spacing: 2px; text-transform: uppercase;
+    text-decoration: none; cursor: pointer; border: none;
+    transition: all .3s ease;
+  }
+  .btn-primary { background: var(--gold); color: var(--dark); font-weight: 700; }
+  .btn-primary:hover { background: var(--amber); box-shadow: 0 0 30px rgba(240,192,64,.4); transform: translateY(-2px); }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,.2); }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+
   /* ── SKILLS SECTION ── */
   #skills {
     background: linear-gradient(180deg, var(--dark) 0%, var(--mid) 50%, var(--dark) 100%);
     padding: 120px 8vw;
     display: flex; flex-direction: column; align-items: center;
   }
-
   .section-label {
     font-family: 'Space Mono', monospace; font-size: 11px;
     letter-spacing: 6px; text-transform: uppercase; color: var(--gold);
@@ -296,7 +182,6 @@
     display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 24px; width: 100%; max-width: 1100px;
   }
-
   .skill-card {
     background: linear-gradient(135deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
     border: 1px solid rgba(255,255,255,.07);
@@ -306,43 +191,24 @@
     opacity: 0; transform: translateY(30px);
   }
   .skill-card.reveal { opacity: 1; transform: none; transition: opacity .7s ease, transform .7s ease; }
-  .skill-card:hover {
-    transform: translateY(-6px);
-    border-color: rgba(240,192,64,.3);
-    box-shadow: 0 20px 60px rgba(0,0,0,.4), 0 0 30px rgba(240,192,64,.06);
-  }
-  .skill-card::before {
-    content: ''; position: absolute; inset: 0; opacity: 0;
-    background: radial-gradient(ellipse at top left, rgba(240,192,64,.08), transparent 60%);
-    transition: opacity .4s;
-  }
+  .skill-card:hover { transform: translateY(-6px); border-color: rgba(240,192,64,.3); box-shadow: 0 20px 60px rgba(0,0,0,.4), 0 0 30px rgba(240,192,64,.06); }
+  .skill-card::before { content: ''; position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at top left, rgba(240,192,64,.08), transparent 60%); transition: opacity .4s; }
   .skill-card:hover::before { opacity: 1; }
-
   .skill-icon { font-size: 32px; margin-bottom: 16px; }
   .skill-cat { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
   .skill-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--cream); margin-bottom: 14px; }
   .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tag {
-    padding: 5px 12px; border-radius: 20px;
-    font-size: 11px; font-family: 'Space Mono', monospace;
-    background: rgba(255,255,255,.06); color: var(--muted);
-    border: 1px solid rgba(255,255,255,.08);
-    transition: all .3s;
-  }
+  .tag { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-family: 'Space Mono', monospace; background: rgba(255,255,255,.06); color: var(--muted); border: 1px solid rgba(255,255,255,.08); transition: all .3s; }
+  .tag.new-skill { background: rgba(255,179,71,.1); color: var(--amber); border-color: rgba(255,179,71,.25); }
   .skill-card:hover .tag { background: rgba(240,192,64,.08); border-color: rgba(240,192,64,.2); color: var(--text); }
 
-  /* ── PROJECTS SECTION ── */
-  #projects {
-    background: var(--dark);
-    padding: 120px 8vw;
-    display: flex; flex-direction: column; align-items: center;
-  }
+  /* ── PROJECTS ── */
+  #projects { background: var(--dark); padding: 120px 8vw; display: flex; flex-direction: column; align-items: center; }
 
   .projects-grid {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
     gap: 32px; width: 100%; max-width: 1100px;
   }
-
   .project-card {
     border-radius: 16px; overflow: hidden;
     background: linear-gradient(145deg, #111125, #0d0d20);
@@ -353,69 +219,34 @@
   }
   .project-card.reveal { opacity: 1; transform: none; transition: opacity .7s ease, transform .7s ease; }
   .project-card:hover { transform: translateY(-8px); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
-
   .project-header {
     padding: 36px 36px 24px;
     background: linear-gradient(135deg, rgba(167,139,250,.1), rgba(79,195,247,.05));
     border-bottom: 1px solid rgba(255,255,255,.06);
     position: relative;
   }
-  .project-num {
-    font-family: 'Playfair Display', serif;
-    font-size: 56px; font-weight: 900;
-    color: rgba(255,255,255,.05);
-    position: absolute; top: 16px; right: 24px;
-    line-height: 1;
-  }
-  .project-badge {
-    display: inline-block; padding: 4px 12px;
-    background: rgba(167,139,250,.15); color: var(--accent2);
-    border: 1px solid rgba(167,139,250,.3);
-    border-radius: 20px; font-size: 10px;
-    font-family: 'Space Mono', monospace; letter-spacing: 2px;
-    text-transform: uppercase; margin-bottom: 14px;
-  }
-  .project-name {
-    font-family: 'Playfair Display', serif;
-    font-size: 26px; font-weight: 700; color: var(--cream);
-    margin-bottom: 8px;
-  }
+  .project-num { font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 900; color: rgba(255,255,255,.05); position: absolute; top: 16px; right: 24px; line-height: 1; }
+  .project-badge { display: inline-block; padding: 4px 12px; background: rgba(167,139,250,.15); color: var(--accent2); border: 1px solid rgba(167,139,250,.3); border-radius: 20px; font-size: 10px; font-family: 'Space Mono', monospace; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; }
+  .project-badge.intern { background: rgba(79,195,247,.12); color: var(--accent); border-color: rgba(79,195,247,.25); }
+  .project-badge.active { background: rgba(240,192,64,.12); color: var(--gold); border-color: rgba(240,192,64,.25); }
+  .project-name { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--cream); margin-bottom: 8px; }
   .project-tech { font-size: 11px; color: var(--muted); font-family: 'Space Mono', monospace; }
-
   .project-body { padding: 28px 36px 36px; }
   .project-desc { color: var(--muted); font-size: 14px; line-height: 1.8; margin-bottom: 24px; }
   .project-points { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-  .project-points li {
-    font-size: 13px; color: var(--text); line-height: 1.6;
-    padding-left: 20px; position: relative;
-  }
-  .project-points li::before {
-    content: '→'; position: absolute; left: 0;
-    color: var(--gold); font-family: 'Space Mono', monospace; font-size: 11px;
-  }
+  .project-points li { font-size: 13px; color: var(--text); line-height: 1.6; padding-left: 20px; position: relative; }
+  .project-points li::before { content: '→'; position: absolute; left: 0; color: var(--gold); font-family: 'Space Mono', monospace; font-size: 11px; }
+  .project-note { margin-top: 16px; font-size: 11px; color: var(--muted); font-family: 'Space Mono', monospace; padding: 10px 14px; background: rgba(240,192,64,.04); border-radius: 6px; border-left: 2px solid rgba(240,192,64,.2); letter-spacing: .5px; }
+  .project-link-btn { display: inline-block; margin-top: 16px; padding: 10px 22px; background: rgba(240,192,64,.1); color: var(--gold); border: 1px solid rgba(240,192,64,.35); border-radius: 4px; font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; text-decoration: none; transition: all .3s; }
+  .project-link-btn:hover { background: var(--gold); color: var(--dark); box-shadow: 0 0 20px rgba(240,192,64,.35); transform: translateY(-2px); }
 
-  /* ── EXPERIENCE SECTION ── */
-  #experience {
-    background: linear-gradient(180deg, var(--dark) 0%, #0c0c1e 100%);
-    padding: 120px 8vw;
-    display: flex; flex-direction: column; align-items: center;
-  }
+  /* ── EXPERIENCE ── */
+  #experience { background: linear-gradient(180deg, var(--dark) 0%, #0c0c1e 100%); padding: 120px 8vw; display: flex; flex-direction: column; align-items: center; }
   .timeline { width: 100%; max-width: 800px; position: relative; }
-  .timeline::before {
-    content: ''; position: absolute; left: 20px; top: 0; bottom: 0;
-    width: 1px; background: linear-gradient(to bottom, var(--gold), var(--accent2), transparent);
-  }
-  .timeline-item {
-    padding: 0 0 60px 64px; position: relative;
-    opacity: 0; transform: translateX(-20px);
-  }
+  .timeline::before { content: ''; position: absolute; left: 20px; top: 0; bottom: 0; width: 1px; background: linear-gradient(to bottom, var(--gold), var(--accent2), transparent); }
+  .timeline-item { padding: 0 0 60px 64px; position: relative; opacity: 0; transform: translateX(-20px); }
   .timeline-item.reveal { opacity: 1; transform: none; transition: opacity .7s ease, transform .7s ease; }
-  .timeline-dot {
-    position: absolute; left: 12px; top: 6px;
-    width: 18px; height: 18px; border-radius: 50%;
-    background: var(--gold); box-shadow: 0 0 20px rgba(240,192,64,.5);
-    border: 3px solid var(--dark);
-  }
+  .timeline-dot { position: absolute; left: 12px; top: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 20px rgba(240,192,64,.5); border: 3px solid var(--dark); }
   .timeline-period { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--gold); margin-bottom: 8px; }
   .timeline-role { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--cream); margin-bottom: 4px; }
   .timeline-company { font-size: 14px; color: var(--accent); margin-bottom: 20px; }
@@ -424,68 +255,29 @@
   .timeline-points li::before { content: '—'; position: absolute; left: 0; color: var(--gold); }
 
   /* ── CONTACT ── */
-  #contact {
-    background: var(--mid);
-    padding: 120px 8vw;
-    display: flex; flex-direction: column; align-items: center;
-    position: relative; overflow: hidden;
-  }
-  #contact::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-    background: linear-gradient(to right, transparent, var(--gold), transparent);
-  }
-
-  .contact-grid {
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 80px; width: 100%; max-width: 900px; align-items: start;
-  }
+  #contact { background: var(--mid); padding: 120px 8vw; display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden; }
+  #contact::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(to right, transparent, var(--gold), transparent); }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; width: 100%; max-width: 900px; align-items: start; }
   .contact-left .section-title { text-align: left; }
   .contact-left .section-sub { text-align: left; }
   .contact-left .section-label { text-align: left; }
-
-  .contact-items { display: flex; flex-direction: column; gap: 24px; }
-  .contact-item {
-    display: flex; align-items: center; gap: 20px;
-    padding: 20px 24px;
-    background: rgba(255,255,255,.03);
-    border: 1px solid rgba(255,255,255,.06);
-    border-radius: 10px;
-    transition: all .3s; text-decoration: none; color: inherit;
-  }
+  .contact-items { display: flex; flex-direction: column; gap: 16px; }
+  .contact-item { display: flex; align-items: center; gap: 20px; padding: 20px 24px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06); border-radius: 10px; transition: all .3s; text-decoration: none; color: inherit; }
   .contact-item:hover { background: rgba(240,192,64,.05); border-color: rgba(240,192,64,.2); transform: translateX(6px); }
   .contact-icon { font-size: 22px; width: 40px; text-align: center; flex-shrink: 0; }
   .contact-label { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
   .contact-value { font-size: 14px; color: var(--text); }
-
   .cert-list { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
-  .cert-item {
-    display: flex; gap: 14px; align-items: center;
-    padding: 14px 20px; border-radius: 8px;
-    background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.05);
-  }
-  .cert-status {
-    font-size: 9px; padding: 3px 8px; border-radius: 10px;
-    font-family: 'Space Mono', monospace; letter-spacing: 1px;
-    text-transform: uppercase; flex-shrink: 0;
-  }
+  .cert-item { display: flex; gap: 14px; align-items: center; padding: 14px 20px; border-radius: 8px; background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.05); }
+  .cert-status { font-size: 9px; padding: 3px 8px; border-radius: 10px; font-family: 'Space Mono', monospace; letter-spacing: 1px; text-transform: uppercase; flex-shrink: 0; }
   .cert-status.done { background: rgba(79,195,247,.1); color: var(--accent); border: 1px solid rgba(79,195,247,.2); }
   .cert-status.progress { background: rgba(240,192,64,.1); color: var(--gold); border: 1px solid rgba(240,192,64,.2); }
   .cert-name { font-size: 13px; color: var(--text); }
 
-  footer {
-    text-align: center; padding: 40px;
-    font-family: 'Space Mono', monospace; font-size: 11px;
-    letter-spacing: 2px; color: var(--muted);
-    border-top: 1px solid rgba(255,255,255,.05);
-  }
+  footer { text-align: center; padding: 40px; font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--muted); border-top: 1px solid rgba(255,255,255,.05); }
   footer span { color: var(--gold); }
 
-  /* Floating particles */
-  .particle {
-    position: fixed; pointer-events: none; z-index: 1;
-    width: 2px; height: 2px; border-radius: 50%;
-    background: var(--gold); opacity: 0;
-  }
+  .particle { position: fixed; pointer-events: none; z-index: 1; width: 2px; height: 2px; border-radius: 50%; background: var(--gold); opacity: 0; }
 
   @media (max-width: 768px) {
     nav { padding: 20px 24px; }
@@ -498,101 +290,8 @@
 </head>
 <body>
 
-<!-- Custom cursor -->
 <div class="cursor" id="cursor"></div>
 <div class="cursor-ring" id="cursorRing"></div>
-
-<!-- Flash overlay -->
-<div id="flash"></div>
-
-<!-- Loader Scene -->
-<div id="loader">
-  <div class="loader-scene">
-    <!-- Hanging wire -->
-    <div class="wire" id="wire"></div>
-    <!-- Bulb SVG -->
-    <div class="bulb-wrap" id="bulbWrap">
-      <svg class="bulb-svg" id="bulbSvg" viewBox="0 0 140 170" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="bulbGlow" cx="50%" cy="40%" r="60%">
-            <stop offset="0%" stop-color="#fff9c4"/>
-            <stop offset="40%" stop-color="#ffd740"/>
-            <stop offset="100%" stop-color="#ff8f00"/>
-          </radialGradient>
-          <radialGradient id="bulbGlowLit" cx="50%" cy="40%" r="65%">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="30%" stop-color="#fff59d"/>
-            <stop offset="70%" stop-color="#ffc107"/>
-            <stop offset="100%" stop-color="#ff6f00"/>
-          </radialGradient>
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
-            <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-        </defs>
-        <!-- Bulb socket -->
-        <rect x="52" y="118" width="36" height="12" rx="3" fill="#444"/>
-        <rect x="55" y="130" width="30" height="6" rx="2" fill="#555"/>
-        <rect x="58" y="136" width="24" height="8" rx="2" fill="#3a3a3a"/>
-        <!-- Base threads -->
-        <line x1="58" y1="131" x2="58" y2="142" stroke="#666" stroke-width="1.5"/>
-        <line x1="64" y1="131" x2="64" y2="142" stroke="#666" stroke-width="1.5"/>
-        <line x1="70" y1="131" x2="70" y2="142" stroke="#666" stroke-width="1.5"/>
-        <line x1="76" y1="131" x2="76" y2="142" stroke="#666" stroke-width="1.5"/>
-        <line x1="82" y1="131" x2="82" y2="142" stroke="#666" stroke-width="1.5"/>
-        <!-- Bulb glass -->
-        <ellipse id="bulbGlass" cx="70" cy="70" rx="50" ry="55" fill="url(#bulbGlow)" opacity=".18" stroke="#ddd" stroke-width="1.5" stroke-opacity=".3"/>
-        <!-- Filament -->
-        <g id="filament" opacity=".5">
-          <path d="M64 100 Q64 90 68 85 Q72 80 68 75 Q64 70 68 65 Q72 60 70 55" fill="none" stroke="#ffd740" stroke-width="1.5" stroke-linecap="round"/>
-          <path d="M76 100 Q76 90 72 85 Q68 80 72 75 Q76 70 72 65 Q68 60 70 55" fill="none" stroke="#ffd740" stroke-width="1.5" stroke-linecap="round"/>
-        </g>
-        <!-- Shine highlight -->
-        <ellipse cx="52" cy="45" rx="12" ry="18" fill="white" opacity=".07" transform="rotate(-15 52 45)"/>
-      </svg>
-    </div>
-
-    <!-- Cat SVG sitting on the bulb -->
-    <div class="cat-wrap" id="catWrap">
-      <svg class="cat-svg" id="catSvg" viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
-        <g class="cat-body" id="catBody">
-          <!-- Body -->
-          <ellipse cx="45" cy="62" rx="22" ry="18" fill="#c8b09a"/>
-          <!-- Head -->
-          <circle cx="45" cy="38" r="18" fill="#c8b09a"/>
-          <!-- Left ear -->
-          <polygon points="28,24 24,10 36,22" fill="#c8b09a"/>
-          <polygon points="29,22 26,13 35,21" fill="#e8a0a0" opacity=".7"/>
-          <!-- Right ear -->
-          <polygon points="62,24 66,10 54,22" fill="#c8b09a"/>
-          <polygon points="61,22 64,13 55,21" fill="#e8a0a0" opacity=".7"/>
-          <!-- Eye marks (closed/sleepy) -->
-          <path id="leftEye" d="M36 38 Q38 40 40 38" fill="none" stroke="#5c3d2e" stroke-width="2.5" stroke-linecap="round"/>
-          <path id="rightEye" d="M50 38 Q52 40 54 38" fill="none" stroke="#5c3d2e" stroke-width="2.5" stroke-linecap="round"/>
-          <!-- Nose -->
-          <polygon points="45,44 43,47 47,47" fill="#e8a0a0"/>
-          <!-- Mouth + yawn state -->
-          <path id="catMouth" d="M42 48 Q45 51 48 48" fill="none" stroke="#5c3d2e" stroke-width="1.5" stroke-linecap="round"/>
-          <!-- Whiskers left -->
-          <line x1="20" y1="43" x2="36" y2="44" stroke="#888" stroke-width="1" opacity=".6"/>
-          <line x1="20" y1="47" x2="36" y2="46" stroke="#888" stroke-width="1" opacity=".6"/>
-          <!-- Whiskers right -->
-          <line x1="54" y1="44" x2="70" y2="43" stroke="#888" stroke-width="1" opacity=".6"/>
-          <line x1="54" y1="46" x2="70" y2="47" stroke="#888" stroke-width="1" opacity=".6"/>
-          <!-- Tail curled on side -->
-          <path d="M65 70 Q80 60 78 50 Q76 40 70 44" fill="none" stroke="#c8b09a" stroke-width="7" stroke-linecap="round"/>
-          <!-- Front paws hanging -->
-          <ellipse cx="32" cy="78" rx="8" ry="5" fill="#b89a84"/>
-          <ellipse cx="58" cy="78" rx="8" ry="5" fill="#b89a84"/>
-        </g>
-      </svg>
-    </div>
-
-    <!-- Bloom overlay -->
-    <div class="bloom" id="bloom"></div>
-    <div class="loader-hint" id="loaderHint">Click to enter</div>
-  </div>
-</div>
 
 <!-- Navigation -->
 <nav id="nav">
@@ -608,29 +307,33 @@
 <!-- Hero -->
 <section class="section" id="hero">
   <div class="hero-bg"></div>
-  <div class="hero-photo-ring" id="photoRing">
-    <div class="hero-photo-inner"><img src="uday.jpg" alt="Uday"></div>
+  <div class="hero-photo-ring">
+    <div class="hero-photo-inner"><img src="uday.jpg" alt="Uday" onerror="this.parentElement.innerHTML='👨‍💻'"></div>
   </div>
   <div class="hero-content">
-    <div class="hero-eyebrow">Full-Stack Developer · Database Engineer · Cloud Specialist</div>
+    <div class="hero-eyebrow">Full-Stack Developer · Database Engineer · .NET & Cloud Specialist</div>
     <div class="hero-name">Uday<br>Raizada.</div>
     <div class="hero-role">
       <span class="role-dot"></span>
       Software Developer
     </div>
     <p class="hero-intro">
-      Results-driven engineer with 3+ years crafting enterprise-grade applications.
-      Proficient in .NET, React, and Azure — turning complex data problems into elegant solutions.
-      Currently based in Lethbridge, Alberta.
+      3+ years building enterprise-grade .NET, React, and Azure applications in production environments.
+      Turning complex operational data into reliable, real-time software systems.
+      Relocating to Calgary, Alberta.
     </p>
+    <div class="hero-pills">
+      <span class="hero-pill">C# / ASP.NET Core</span>
+      <span class="hero-pill">Blazor / .NET 6–8</span>
+      <span class="hero-pill">React.js</span>
+      <span class="hero-pill">SQL Server</span>
+      <span class="hero-pill">Microsoft Azure</span>
+      <span class="hero-pill">SignalR · Real-Time</span>
+    </div>
     <div class="hero-cta">
       <a href="#projects" class="btn btn-primary">View My Work</a>
       <a href="#contact" class="btn btn-outline">Get In Touch</a>
     </div>
-  </div>
-  <div class="scroll-hint">
-    <span>Scroll</span>
-    <div class="scroll-line"></div>
   </div>
 </section>
 
@@ -638,7 +341,7 @@
 <section class="section" id="skills">
   <div class="section-label">Technical Expertise</div>
   <h2 class="section-title">Skills & Tools</h2>
-  <p class="section-sub">A diverse toolkit built through real enterprise projects and continuous learning.</p>
+  <p class="section-sub">A toolkit built through real enterprise projects, production code, and continuous learning.</p>
 
   <div class="skills-grid">
     <div class="skill-card">
@@ -655,17 +358,21 @@
       <div class="skill-cat">Frameworks</div>
       <div class="skill-title">Frameworks & Libraries</div>
       <div class="skill-tags">
-        <span class="tag">.NET 6/7/8</span><span class="tag">ASP.NET Core</span><span class="tag">Blazor</span>
+        <span class="tag">ASP.NET Core</span><span class="tag">.NET 6/7/8</span>
+        <span class="tag">Blazor Server</span><span class="tag">Blazor WASM</span>
         <span class="tag">React.js</span><span class="tag">Node.js</span><span class="tag">Bootstrap</span>
       </div>
     </div>
     <div class="skill-card">
       <div class="skill-icon">🗄️</div>
-      <div class="skill-cat">Data</div>
-      <div class="skill-title">Databases</div>
+      <div class="skill-cat">Databases</div>
+      <div class="skill-title">Data & Storage</div>
       <div class="skill-tags">
-        <span class="tag">SQL Server</span><span class="tag">MySQL</span><span class="tag">Oracle DB</span>
-        <span class="tag">Stored Procedures</span><span class="tag">Query Optimization</span>
+        <span class="tag">SQL Server</span><span class="tag">Stored Procedures</span>
+        <span class="tag">Query Optimization</span><span class="tag">MySQL</span>
+        <span class="tag">Oracle DB</span><span class="tag">MongoDB</span>
+        <span class="tag">CosmosDB</span>
+        <span class="tag new-skill">InfluxDB ↗</span><span class="tag new-skill">TimescaleDB ↗</span>
       </div>
     </div>
     <div class="skill-card">
@@ -673,17 +380,19 @@
       <div class="skill-cat">Cloud & DevOps</div>
       <div class="skill-title">Cloud & CI/CD</div>
       <div class="skill-tags">
-        <span class="tag">Microsoft Azure</span><span class="tag">App Service</span><span class="tag">Blob Storage</span>
-        <span class="tag">Azure AD</span><span class="tag">GitHub Actions</span><span class="tag">CI/CD</span>
+        <span class="tag">Microsoft Azure</span><span class="tag">Azure App Service</span>
+        <span class="tag">Azure SQL</span><span class="tag">Blob Storage</span>
+        <span class="tag">Azure AD</span><span class="tag">GitHub Actions</span><span class="tag">CI/CD Pipelines</span>
       </div>
     </div>
     <div class="skill-card">
       <div class="skill-icon">🔌</div>
-      <div class="skill-cat">APIs & Web</div>
+      <div class="skill-cat">Real-Time & APIs</div>
       <div class="skill-title">Web & API</div>
       <div class="skill-tags">
-        <span class="tag">REST APIs</span><span class="tag">GraphQL</span><span class="tag">SignalR</span>
-        <span class="tag">JWT/OAuth</span><span class="tag">HTML5/CSS3</span><span class="tag">Postman</span>
+        <span class="tag">SignalR</span><span class="tag">REST APIs</span>
+        <span class="tag">GraphQL</span><span class="tag">JWT / OAuth 2.0</span>
+        <span class="tag">WebSockets</span><span class="tag">Postman</span><span class="tag">HTML5/CSS3</span>
       </div>
     </div>
     <div class="skill-card">
@@ -691,8 +400,9 @@
       <div class="skill-cat">Tools & Design</div>
       <div class="skill-title">Tools & IDEs</div>
       <div class="skill-tags">
-        <span class="tag">Visual Studio 2022</span><span class="tag">SSMS</span><span class="tag">Figma</span>
-        <span class="tag">Photoshop</span><span class="tag">Fusion 360</span><span class="tag">VMware</span>
+        <span class="tag">Visual Studio 2022</span><span class="tag">SSMS</span>
+        <span class="tag">Azure Portal</span><span class="tag">Figma</span>
+        <span class="tag">Fusion 360</span><span class="tag">VMware</span><span class="tag">Photoshop</span>
       </div>
     </div>
   </div>
@@ -702,60 +412,123 @@
 <section class="section" id="projects">
   <div class="section-label">Selected Work</div>
   <h2 class="section-title">Key Projects</h2>
-  <p class="section-sub">Building production systems that solve real operational challenges.</p>
+  <p class="section-sub">Production systems solving real operational challenges. All internship projects available for in-person demo — data is confidential.</p>
 
   <div class="projects-grid">
+
     <div class="project-card">
       <div class="project-header">
         <div class="project-num">01</div>
-        <div class="project-badge">Full-Stack · Active</div>
+        <div class="project-badge active">Full-Stack · Active</div>
         <div class="project-name">Slideflow</div>
-        <div class="project-tech">ASP.NET Core · Blazor · MySQL · Azure · SignalR</div>
+        <div class="project-tech">ASP.NET Core · Blazor · MySQL · Azure · SignalR · GitHub Actions</div>
       </div>
       <div class="project-body">
-        <p class="project-desc">A digital signage content management platform built from scratch for real-time display scheduling and media management.</p>
+        <p class="project-desc">A production-grade digital signage content management platform with real-time display updates, role-based access, and zero-downtime cloud deployment.</p>
         <ul class="project-points">
-          <li>Full-stack CMS handling scheduling, media uploads, real-time updates via SignalR</li>
+          <li>Real-time data pipeline via SignalR — live display scheduling and media updates</li>
           <li>Role-based access control and audit logging for content editors</li>
-          <li>Azure App Service deployment with zero-downtime CI/CD via GitHub Actions</li>
-          <li>MySQL backend integrated with Blazor front-end</li>
+          <li>Deployed to Azure App Service with CI/CD via GitHub Actions (zero downtime)</li>
+          <li>MySQL backend fully integrated with Blazor front-end</li>
         </ul>
+        <div class="project-note">Source code & demo available on request. Production data is confidential.</div>
+        <a href="https://slideflow-rose.vercel.app/" target="_blank" class="project-link-btn">Open App →</a>
       </div>
     </div>
+
     <div class="project-card">
       <div class="project-header">
         <div class="project-num">02</div>
+        <div class="project-badge intern">Intern · Southland Trailers</div>
+        <div class="project-name">Standardisation Audit</div>
+        <div class="project-tech">ASP.NET Core · C# · SQL Server · React · Stored Procedures</div>
+      </div>
+      <div class="project-body">
+        <p class="project-desc">An internal data quality enforcement tool ensuring schema compliance and standardised formatting across live manufacturing records.</p>
+        <ul class="project-points">
+          <li>Integrated with live production SQL Server — flagged anomalies in real-time</li>
+          <li>Generated structured audit reports for operations management</li>
+          <li>Parameterized queries and server-side validation for data integrity</li>
+          <li>Significantly reduced data entry errors across manufacturing records</li>
+        </ul>
+        <div class="project-note">Internal enterprise project. Full architecture walkthrough available in person.</div>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-num">03</div>
+        <div class="project-badge intern">Intern · Southland Trailers</div>
+        <div class="project-name">Budget Tracker Dashboard</div>
+        <div class="project-tech">React · Blazor · ASP.NET Core · SQL Server · REST API</div>
+      </div>
+      <div class="project-body">
+        <p class="project-desc">A real-time financial dashboard replacing manual Excel reporting — live SQL queries, interactive drill-down filters, and departmental spend visibility.</p>
+        <ul class="project-points">
+          <li>Optimized stored procedures for high-frequency real-time dashboard refresh</li>
+          <li>Interactive drill-down by department, category, and time period</li>
+          <li>RESTful API backend consumed by React and Blazor front-ends</li>
+          <li>Eliminated manual spreadsheet reporting backlog for operations team</li>
+        </ul>
+        <div class="project-note">Internal project. Available for in-person review and technical walkthrough.</div>
+        <a href="https://budget-tracker-three-livid.vercel.app/" target="_blank" class="project-link-btn">Open Dashboard →</a>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-num">04</div>
+        <div class="project-badge intern">Intern · Southland Trailers</div>
+        <div class="project-name">Coaching Form Platform</div>
+        <div class="project-tech">ASP.NET Core · Blazor · SQL Server · Role-Based Access</div>
+      </div>
+      <div class="project-body">
+        <p class="project-desc">A structured performance feedback system with role-based access, full audit trail, and manager review workflows built on production enterprise standards.</p>
+        <ul class="project-points">
+          <li>Multi-level role-based access — managers, leads, HR with distinct permissions</li>
+          <li>Full audit trail with timestamped records in SQL Server</li>
+          <li>Manager sign-off workflow integrated into submission flow</li>
+          <li>Secure parameterized queries throughout</li>
+        </ul>
+        <div class="project-note">Internal project. Architecture and code available in person.</div>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-num">05</div>
+        <div class="project-badge intern">Intern · Southland Trailers</div>
+        <div class="project-name">Budget Bucket List</div>
+        <div class="project-tech">ASP.NET Core · React · SQL Server</div>
+      </div>
+      <div class="project-body">
+        <p class="project-desc">A categorised budget planning and tracking application enabling department heads to allocate spend across customizable buckets with live balance tracking.</p>
+        <ul class="project-points">
+          <li>Customisable spend categories with dynamic allocation and real-time balance queries</li>
+          <li>SQL Server backend with optimised reporting queries</li>
+          <li>Clean React front-end with live data refresh</li>
+        </ul>
+        <div class="project-note">Internal project. Available for in-person review.</div>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-num">06</div>
         <div class="project-badge">Infrastructure · 2024</div>
         <div class="project-name">Network Lab</div>
-        <div class="project-tech">Windows Server · Active Directory · VMware</div>
+        <div class="project-tech">Windows Server · Active Directory · VMware · VirtualBox</div>
       </div>
       <div class="project-body">
         <p class="project-desc">A fully virtualized enterprise-grade client-server environment simulating real production network infrastructure.</p>
         <ul class="project-points">
           <li>Deployed Active Directory with group policies and permission hierarchies</li>
           <li>Configured file-sharing and network segmentation across virtual machines</li>
-          <li>Systematic incident logging for connectivity and authentication issues</li>
-          <li>Documented structured troubleshooting methodology</li>
+          <li>Documented structured troubleshooting methodology for auth and connectivity issues</li>
         </ul>
       </div>
     </div>
-    <div class="project-card">
-      <div class="project-header">
-        <div class="project-num">03</div>
-        <div class="project-badge">Enterprise · Southland Trailers</div>
-        <div class="project-name">Manufacturing Dashboard</div>
-        <div class="project-tech">ASP.NET Core · Blazor · React · SQL Server</div>
-      </div>
-      <div class="project-body">
-        <p class="project-desc">Production data platform enabling real-time visibility across trailer inventory, scheduling, and order tracking for operations staff.</p>
-        <ul class="project-points">
-          <li>Dynamic filtering and search on large manufacturing datasets</li>
-          <li>Optimized stored procedures replacing manual spreadsheet processes</li>
-          <li>RESTful API endpoints driving front-end dashboards</li>
-          <li>Eliminated report generation backlog through automation</li>
-        </ul>
-      </div>
-    </div>
+
   </div>
 </section>
 
@@ -763,41 +536,44 @@
 <section class="section" id="experience">
   <div class="section-label">Career</div>
   <h2 class="section-title">Experience</h2>
-  <p class="section-sub">From startup agility to enterprise-scale manufacturing — real software, real impact.</p>
+  <p class="section-sub">From enterprise web to production manufacturing software — real code, real impact.</p>
 
   <div class="timeline">
     <div class="timeline-item">
       <div class="timeline-dot"></div>
-      <div class="timeline-period">2025 – Present</div>
+      <div class="timeline-period">2025 – Present · Lethbridge, Alberta</div>
       <div class="timeline-role">Jr. Software Developer</div>
-      <div class="timeline-company">Southland Trailers · Lethbridge, Alberta</div>
+      <div class="timeline-company">Southland Trailers · Canada</div>
       <ul class="timeline-points">
-        <li>Engineered C# ASP.NET Core apps integrated with production SQL Server databases</li>
-        <li>Built Blazor & React filtering interfaces for large manufacturing datasets</li>
-        <li>Designed and optimized stored procedures across inventory, scheduling, and order tracking modules</li>
-        <li>Implemented RESTful API endpoints replacing manual spreadsheet reporting</li>
+        <li>C# ASP.NET Core apps integrated with production SQL Server databases</li>
+        <li>Blazor & React interfaces for large manufacturing datasets</li>
+        <li>Stored procedure optimization across inventory, scheduling, and order tracking</li>
+        <li>Built Standardisation Audit, Budget Tracker, Coaching Form, Budget Bucket List — all in production</li>
+        <li>RESTful API endpoints replacing manual spreadsheet reporting</li>
       </ul>
     </div>
     <div class="timeline-item">
       <div class="timeline-dot" style="background:var(--accent2); box-shadow: 0 0 20px rgba(167,139,250,.5)"></div>
-      <div class="timeline-period">2021 – 2024</div>
+      <div class="timeline-period">2021 – 2024 · India</div>
       <div class="timeline-role">Jr. Software Developer</div>
-      <div class="timeline-company">SoftSolutions Pvt. Ltd. · India</div>
+      <div class="timeline-company">SoftSolutions Pvt. Ltd.</div>
       <ul class="timeline-points">
-        <li>Full-stack development with ASP.NET Core, C#, React, and Node.js for finance and logistics clients</li>
-        <li>Administered MySQL and Oracle databases exceeding 1M records with indexing and performance tuning</li>
-        <li>Deployed and managed Azure applications (App Service, SQL, Blob Storage, Active Directory)</li>
-        <li>Led client-facing demos; managed end-to-end feature delivery across 5+ projects</li>
+        <li>Full-stack with ASP.NET Core, C#, React, and Node.js for finance and logistics clients</li>
+        <li>MySQL, Oracle DB, and MongoDB for datasets exceeding 1M records — schema design, indexing, tuning</li>
+        <li>Azure deployment (App Service, SQL, Blob Storage, Azure AD)</li>
+        <li>End-to-end feature delivery; client-facing demos across 5+ projects</li>
       </ul>
     </div>
     <div class="timeline-item">
       <div class="timeline-dot" style="background:var(--accent); box-shadow: 0 0 20px rgba(79,195,247,.5)"></div>
-      <div class="timeline-period">Sep 2024 – Apr 2026</div>
+      <div class="timeline-period">Sep 2024 – Apr 2026 · Lethbridge, Alberta</div>
       <div class="timeline-role">Diploma — Computer Information Technology</div>
-      <div class="timeline-company">Lethbridge Polytechnic · Alberta</div>
+      <div class="timeline-company">Lethbridge Polytechnic</div>
       <ul class="timeline-points">
-        <li>Networking & Server Administration, Database Design, Software Development</li>
-        <li>Web Technologies, Cloud Computing coursework</li>
+        <li>Applied, practicum-driven program covering the same CS fundamentals as a traditional degree</li>
+        <li>Database Design, Software Development, Networking, Cloud Computing, Web Technologies</li>
+        <li>Delivering production software at Southland Trailers while enrolled</li>
+        <li>Azure Fundamentals (AZ-900) certified · AZ-204 in progress</li>
       </ul>
     </div>
   </div>
@@ -809,7 +585,7 @@
   <div class="contact-grid">
     <div class="contact-left">
       <h2 class="section-title">Get In<br>Touch.</h2>
-      <p class="section-sub" style="margin-bottom:40px">Open to exciting opportunities, collaborations, and interesting problems worth solving.</p>
+      <p class="section-sub" style="margin-bottom:40px">Open to full-time opportunities in Calgary. All project demos and code walkthroughs available in person — confidential production data stays safe.</p>
       <div class="contact-items">
         <a href="mailto:raizadauday64@gmail.com" class="contact-item">
           <span class="contact-icon">✉️</span>
@@ -825,25 +601,11 @@
             <div class="contact-value">(403) 929-0785</div>
           </div>
         </a>
-        <a href="https://github.com/UdayRaizada" target="_blank" class="contact-item">
-          <span class="contact-icon">🐙</span>
-          <div>
-            <div class="contact-label">GitHub</div>
-            <div class="contact-value">github.com/Uday Raizada</div>
-          </div>
-        </a>
-        <a href="https://my-portfolio-2-mu-kohl.vercel.app/" target="_blank" class="contact-item">
-          <span class="contact-icon">🌐</span>
-          <div>
-            <div class="contact-label">Live Portfolio</div>
-            <div class="contact-value">my-portfolio-2-mu-kohl.vercel.app</div>
-          </div>
-        </a>
         <div class="contact-item">
           <span class="contact-icon">📍</span>
           <div>
             <div class="contact-label">Location</div>
-            <div class="contact-value">Lethbridge, Alberta, Canada</div>
+            <div class="contact-value">340 Homestead Drive NE<br>Calgary, Alberta — relocating</div>
           </div>
         </div>
       </div>
@@ -856,6 +618,10 @@
           <span class="cert-name">Microsoft Azure Fundamentals (AZ-900)</span>
         </div>
         <div class="cert-item">
+          <span class="cert-status progress">Studying</span>
+          <span class="cert-name">Azure Developer Associate (AZ-204)</span>
+        </div>
+        <div class="cert-item">
           <span class="cert-status progress">In Progress</span>
           <span class="cert-name">CompTIA A+</span>
         </div>
@@ -864,8 +630,8 @@
           <span class="cert-name">Cisco CCNA</span>
         </div>
         <div class="cert-item">
-          <span class="cert-status progress">Studying</span>
-          <span class="cert-name">Azure Developer Associate (AZ-204)</span>
+          <span class="cert-status progress">Self-Study</span>
+          <span class="cert-name">InfluxDB / TimescaleDB (IIoT)</span>
         </div>
       </div>
     </div>
@@ -873,104 +639,25 @@
 </section>
 
 <footer>
-  Built with precision by <span>Uday Raizada</span> · Lethbridge, Alberta · 2025
+  Built by <span>Uday Raizada</span> · Calgary, Alberta · 2025
 </footer>
 
 <script>
 // ── CURSOR ──
 const cursor = document.getElementById('cursor');
 const cursorRing = document.getElementById('cursorRing');
-let mx = 0, my = 0;
 document.addEventListener('mousemove', e => {
-  mx = e.clientX; my = e.clientY;
-  cursor.style.left = mx + 'px';
-  cursor.style.top = my + 'px';
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
   setTimeout(() => {
-    cursorRing.style.left = mx + 'px';
-    cursorRing.style.top = my + 'px';
+    cursorRing.style.left = e.clientX + 'px';
+    cursorRing.style.top = e.clientY + 'px';
   }, 60);
 });
 document.querySelectorAll('a, button, .btn, .contact-item').forEach(el => {
   el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2)'; cursorRing.style.transform = 'translate(-50%,-50%) scale(1.4)'; });
   el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; cursorRing.style.transform = 'translate(-50%,-50%) scale(1)'; });
 });
-
-// ── LOADER ANIMATION ──
-const loader = document.getElementById('loader');
-const wire = document.getElementById('wire');
-const bulbWrap = document.getElementById('bulbWrap');
-const catWrap = document.getElementById('catWrap');
-const bulbSvg = document.getElementById('bulbSvg');
-const bulbGlass = document.getElementById('bulbGlass');
-const filament = document.getElementById('filament');
-const catBody = document.getElementById('catBody');
-const catMouth = document.getElementById('catMouth');
-const leftEye = document.getElementById('leftEye');
-const rightEye = document.getElementById('rightEye');
-const bloom = document.getElementById('bloom');
-const loaderHint = document.getElementById('loaderHint');
-const flash = document.getElementById('flash');
-const hero = document.getElementById('hero');
-const nav = document.getElementById('nav');
-
-let loaderPhase = 0;
-
-// Phase 1: yawn loop begins immediately
-setTimeout(() => {
-  loaderHint.classList.add('show');
-}, 2000);
-
-// Phase 2: stretch wire on click
-function enterPortfolio() {
-  if (loaderPhase !== 0) return;
-  loaderPhase = 1;
-  loaderHint.style.opacity = '0';
-
-  // Stretch wire down
-  wire.classList.add('stretch');
-  bulbWrap.classList.add('stretched');
-  catWrap.classList.add('stretched');
-
-  // After stretch, light up
-  setTimeout(() => {
-    // Filament glows
-    filament.style.opacity = '1';
-    filament.style.transition = 'opacity .3s ease';
-
-    // Bulb lights up
-    bulbGlass.setAttribute('fill', 'url(#bulbGlowLit)');
-    bulbGlass.style.opacity = '0.85';
-    bulbSvg.classList.add('lit');
-
-    // Bloom the light
-    bloom.classList.add('active');
-
-    // Cat wakes up!
-    catBody.classList.add('awake');
-    // Eyes open
-    setTimeout(() => {
-      leftEye.setAttribute('d', 'M35 37 Q38 34 41 37');
-      rightEye.setAttribute('d', 'M49 37 Q52 34 55 37');
-      catMouth.setAttribute('d', 'M42 48 Q45 52 48 48');
-    }, 300);
-
-  }, 1400);
-
-  // Flash and transition
-  setTimeout(() => {
-    flash.classList.add('pop');
-    setTimeout(() => {
-      loader.classList.add('gone');
-      hero.classList.add('visible');
-      nav.classList.add('show');
-      flash.style.transition = 'opacity 1s ease';
-      flash.classList.remove('pop');
-    }, 400);
-  }, 2600);
-}
-
-loader.addEventListener('click', enterPortfolio);
-document.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') enterPortfolio(); });
 
 // ── SCROLL REVEAL ──
 const observer = new IntersectionObserver(entries => {
@@ -980,11 +667,10 @@ const observer = new IntersectionObserver(entries => {
     }
   });
 }, { threshold: 0.12 });
-
 document.querySelectorAll('.skill-card, .project-card, .timeline-item').forEach(el => observer.observe(el));
 
 // ── PARTICLE EFFECT on hero click ──
-hero.addEventListener('click', e => {
+document.getElementById('hero').addEventListener('click', e => {
   for (let i = 0; i < 8; i++) {
     const p = document.createElement('div');
     p.className = 'particle';
@@ -998,11 +684,6 @@ hero.addEventListener('click', e => {
       { opacity: 0, transform: `translate(calc(-50% + ${Math.cos(angle)*dist}px), calc(-50% + ${Math.sin(angle)*dist}px)) scale(0)` }
     ], { duration: 600 + Math.random() * 400, easing: 'ease-out' }).onfinish = () => p.remove();
   }
-});
-
-// ── SMOOTH SECTION TRANSITIONS (stagger cards on scroll) ──
-window.addEventListener('scroll', () => {
-  // nothing extra needed; IntersectionObserver handles it
 });
 </script>
 </body>
